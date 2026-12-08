@@ -26,6 +26,7 @@
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
+#include <openssl/asn1.h>
 
 #include "ntp_types.h"
 #include "ntpd.h"
@@ -159,10 +160,25 @@ bool nts_probe(struct peer * peer) {
         }
 
         // This may be clutter, but this is how to do it.
-        msyslog(LOG_INFO, "NTSc: Using %s, %s (%d)",
+#if OPENSSL_VERSION_NUMBER >= 0x30500000L
+        // SSL_get0_group_name added in 3.2
+        // SSL_get0_peer_signature_name added in 3.5
+        {
+	const char *signame;
+        SSL_get0_peer_signature_name(ssl, &signame);
+        msyslog(LOG_INFO, "NTSc: Using %s:%s.%s(%d) %s",
+                SSL_get_version(ssl),
+                SSL_get_cipher_name(ssl),
+                SSL_get0_group_name(ssl),
+                SSL_get_cipher_bits(ssl, NULL),
+                signame);
+        }
+#else
+        msyslog(LOG_INFO, "NTSc: Using %s:%s(%d)",
                 SSL_get_version(ssl),
                 SSL_get_cipher_name(ssl),
                 SSL_get_cipher_bits(ssl, NULL));
+#endif
 
         if (!check_certificate(ssl, peer))
                 goto bail;

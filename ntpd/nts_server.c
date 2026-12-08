@@ -295,10 +295,19 @@ void* nts_ke_listener(void* arg) {
                 }
 
                 // Save info for final message.
+#if OPENSSL_VERSION_NUMBER >= 0x30200000L
+                // SSL_get0_group_name added in 3.2
+                snprintf(usingbuf, sizeof(usingbuf), "%s:%s.%s(%d)",
+                        SSL_get_version(ssl),
+                        SSL_get_cipher_name(ssl),
+                        SSL_get0_group_name(ssl),
+                        SSL_get_cipher_bits(ssl, NULL) );
+#else
                 snprintf(usingbuf, sizeof(usingbuf), "%s:%s(%d)",
                         SSL_get_version(ssl),
                         SSL_get_cipher_name(ssl),
                         SSL_get_cipher_bits(ssl, NULL));
+#endif
 
                 status = NTSKE_Failed;
                 nts_ke_request(&nsi, ssl);

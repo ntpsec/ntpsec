@@ -12,6 +12,11 @@ on user-visible changes.
 
 == Repository Head
 
+* NTS-KE logging now includes more info about the security used.
+  In particular, the group name, and on the client side the signature
+  algorithm used in the certificate.  This will help determine which
+  systems are or are not ready for PQC (post quantum cryptography).
+
 * configure now requires OpenSSL 1.1.1 or newer, other than 1.1.1a, for every build, including --disable-nts builds.
 
 == 2026-10-20: 1.2.6
